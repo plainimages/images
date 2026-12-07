@@ -1,9 +1,9 @@
 variable "UPSTREAM_TAG" {
   # renovate: datasource=github-tags depName=temporalio/ui
-  default = "v2.58.1"
+  default = "v2.59.0"
 }
 variable "UPSTREAM_COMMIT" {
-  default = "32edd95c5d2e09d5fceaecbe9d4277c794b6df48"
+  default = "2b3289e4b8e39b58e229267ca700ce1dc9fe12c3"
 }
 
 target "default" {
