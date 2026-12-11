@@ -3,12 +3,12 @@ on:
   schedule: [{ cron: "0 10 * * *" }]
   push:
     branches: [main]
-    paths: ["images/spark-workflow/inhaltsextraktion/**", ".github/workflows/_build.yml"]
+    paths: ["images/spark-workflow/inhaltsextraktion.Dockerfile", ".github/workflows/_build.yml"]
   pull_request:
-    paths: ["images/spark-workflow/inhaltsextraktion/**", ".github/workflows/_build.yml"]
+    paths: ["images/spark-workflow/inhaltsextraktion.Dockerfile", ".github/workflows/_build.yml"]
 
 permissions: { contents: read, packages: write }
 jobs:
   build:
     uses: ./.github/workflows/_build.yml
-    with: { image: spark-workflow/inhaltsextraktion }
+    with: { image: spark-workflow }
