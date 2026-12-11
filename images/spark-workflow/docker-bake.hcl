@@ -8,7 +8,7 @@ variable "UPSTREAM_COMMIT" {
 
 target "default" {
   name        = "${item.component}"
-  context     = "${item.component}"
+  context     = "spark-workflow"
   dockerfile  = "${item.component}.Dockerfile"
   matrix  = {
     item = [
