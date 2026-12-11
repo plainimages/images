@@ -32,7 +32,7 @@ jobs:
           ref: ${{ github.head_ref || github.ref }}
           token: ${{ secrets.LOCK_PUSH_TOKEN || github.token }}
 
-      - uses: astral-sh/setup-uv@v7
+      - uses: astral-sh/setup-uv@v10.4.2
 
       - name: Lock
         run: ./images/spark-workflow/lock.sh
