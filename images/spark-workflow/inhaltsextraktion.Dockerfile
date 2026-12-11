@@ -1,6 +1,5 @@
-ARG BASE_IMAGE_DEV=python:3.13.14-slim-trixie
-# Internal mirror of the ZendIS Python image.
-ARG BASE_IMAGE=registry.opencode.de/oci-community/images/zendis/python3:3.13-minimal@sha256:93407f75b2de819d8b79e3f06a03a2f533570c1e7878595239d5cfe857b6fc92
+ARG BASE_IMAGE_DEV=python:3.13-slim
+ARG BASE_IMAGE=python:3.13-slim
 
 FROM alpine/git AS src
 ARG UPSTREAM_REPO
@@ -26,11 +25,8 @@ RUN --mount=type=cache,target=/var/cache/apt,sharing=locked \
     apt-get clean && \
     rm -rf /var/lib/apt/lists/*
 
-# Shared Python image build steps, see docker/python-build/README.md: stage the
-# runtime libs the minimal final image omits and install the pinned uv.
-COPY --from=src /src/docker/python-build/ /opt/python-build/
-RUN sh /opt/python-build/stage-runtime-libs.sh
-RUN sh /opt/python-build/install-uv.sh
+# install uv via pip
+RUN pip install uv==0.5.27
 
 # UV_PROJECT_ENVIRONMENT configures the environment for the uv project interface
 # UV_PYTHON configures the python executable for the uv pip interface
@@ -54,10 +50,6 @@ COPY --from=src /src/ .
 RUN --mount=type=cache,target=/root/.cache/uv \
     uv sync --all-extras --no-dev --inexact --package 2-inhaltsextraktion-und-suche
 
-# Repoint the venv interpreter for the minimal final image and smoke-test the
-# native dependencies.
-RUN sh /opt/python-build/repoint-venv-python.sh tiktoken cv2 transformers
-
 FROM ${BASE_IMAGE} AS final
 
 WORKDIR /src
@@ -67,8 +59,6 @@ ENV VIRTUAL_ENV=/app/.venv \
     SKIP_DOTENV=true
 
 COPY --from=deps /app/.venv /app/.venv
-# Runtime libs staged in the builder, needed BEFORE the model-precache RUN steps.
-COPY --from=builder /extra-libs/ /usr/lib/
 # pre-cache tiktoken encoding
 RUN ["python", "-c", "import tiktoken; tiktoken.get_encoding('cl100k_base')"]
 RUN ["python", "-c", "from transformers import AutoTokenizer; AutoTokenizer.from_pretrained('protectai/deberta-v3-base-prompt-injection-v2', revision='e6535ca4ce3ba852083e75ec585d7c8aeb4be4c5')"]
