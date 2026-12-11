@@ -41,15 +41,22 @@ FROM ${BASE_IMAGE} AS final
 
 WORKDIR /src
 
+# Model caches live at fixed paths, not under $HOME or /tmp: the pod may run as a
+# different uid (HOME is then not /root) or mount an emptyDir over /tmp, and the
+# container has no access to huggingface.co at runtime.
 ENV VIRTUAL_ENV=/app/.venv \
     PATH="/app/.venv/bin:$PATH" \
-    SKIP_DOTENV=true
+    SKIP_DOTENV=true \
+    HF_HOME=/opt/cache/huggingface \
+    TIKTOKEN_CACHE_DIR=/opt/cache/tiktoken
 
 COPY --from=deps /app/.venv /app/.venv
-# pre-cache tiktoken encoding
+# pre-cache tiktoken encoding and tokenizers (must match src/config.py in upstream)
 RUN ["python", "-c", "import tiktoken; tiktoken.get_encoding('cl100k_base')"]
 RUN ["python", "-c", "from transformers import AutoTokenizer; AutoTokenizer.from_pretrained('protectai/deberta-v3-base-prompt-injection-v2', revision='e6535ca4ce3ba852083e75ec585d7c8aeb4be4c5')"]
 RUN ["python", "-c", "from transformers import AutoTokenizer; AutoTokenizer.from_pretrained('openai/gpt-oss-120b', revision='8c0580383cb1e6a9157669336ade6797a024cd9a')"]
+RUN ["chmod", "-R", "a+rX", "/opt/cache"]
 COPY --from=patched /src/ .
-ENV TRANSFORMERS_OFFLINE=1
+ENV HF_HUB_OFFLINE=1 \
+    TRANSFORMERS_OFFLINE=1
 CMD ["python", "05-modulcluster/modul-inhaltsextraktion/main.py"]
