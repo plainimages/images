@@ -1,5 +1,5 @@
 variable "UPSTREAM_TAG" {
-  # renovate: datasource=github-tags depName=bmds/spark-workflow
+  # renovate: datasource=github-tags depName=bmds/planungs-und-genehmigungsbeschleunigung/spark-workflow
   default = "v0.2.1"
 }
 variable "UPSTREAM_COMMIT" {
