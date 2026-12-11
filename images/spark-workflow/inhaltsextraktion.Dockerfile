@@ -1,5 +1,5 @@
-ARG BASE_IMAGE_DEV=python:3.13-slim
-ARG BASE_IMAGE=python:3.13-slim
+ARG BASE_IMAGE_DEV=ghcr.io/plainimages/python:3.13
+ARG BASE_IMAGE=ghcr.io/plainimages/python:3.13
 
 FROM alpine/git AS src
 ARG UPSTREAM_REPO
@@ -8,38 +8,15 @@ ARG UPSTREAM_COMMIT
 RUN git clone --depth 1 --branch "${UPSTREAM_TAG}" "${UPSTREAM_REPO}" /src \
  && test "$(git -C /src rev-parse HEAD)" = "${UPSTREAM_COMMIT}"
 
-FROM ${BASE_IMAGE_DEV} AS builder
+FROM ${BASE_IMAGE_DEV} AS deps
 
-ENV DEBIAN_FRONTEND=noninteractive
-# apt packages needed for Python projects
-RUN --mount=type=cache,target=/var/cache/apt,sharing=locked \
-    apt-get update && apt-get install -y --no-install-recommends \
-        git \
-        curl \
-        gcc \
-        libpq-dev \
-        tzdata \
-        libgomp1 && \
-    ln -fs /usr/share/zoneinfo/Europe/Berlin /etc/localtime && \
-    dpkg-reconfigure -f noninteractive tzdata && \
-    apt-get clean && \
-    rm -rf /var/lib/apt/lists/*
-
-# install uv via pip
-RUN pip install uv==0.5.27
-
-# UV_PROJECT_ENVIRONMENT configures the environment for the uv project interface
-# UV_PYTHON configures the python executable for the uv pip interface
 ENV UV_PROJECT_ENVIRONMENT=/app/.venv \
     UV_PYTHON=3.13 \
     UV_COMPILE_BYTECODE=1 \
     UV_LINK_MODE=copy \
     UV_FROZEN=1
 
-FROM builder AS deps
-
 WORKDIR /src
-
 COPY --from=src /src/pyproject.toml /src/uv.lock ./
 
 RUN --mount=type=cache,target=/root/.cache/uv \
