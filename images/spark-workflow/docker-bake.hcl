@@ -7,8 +7,9 @@ variable "UPSTREAM_COMMIT" {
 }
 
 target "default" {
-  name    = "${item.component}"
-  context = "${item.component}"
+  name        = "${item.component}"
+  context     = "${item.component}"
+  dockerfile  = "${item.component}.Dockerfile"
   matrix  = {
     item = [
       {
