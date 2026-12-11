@@ -28,7 +28,7 @@ RUN --mount=type=cache,target=/var/cache/apt,sharing=locked \
 
 # Shared Python image build steps, see docker/python-build/README.md: stage the
 # runtime libs the minimal final image omits and install the pinned uv.
-COPY --from=source /src/docker/python-build/ /opt/python-build/
+COPY --from=src /src/docker/python-build/ /opt/python-build/
 RUN sh /opt/python-build/stage-runtime-libs.sh
 RUN sh /opt/python-build/install-uv.sh
 
@@ -44,12 +44,12 @@ FROM builder AS deps
 
 WORKDIR /src
 
-COPY --from=source /src/pyproject.toml /src/uv.lock ./
+COPY --from=src /src/pyproject.toml /src/uv.lock ./
 
 RUN --mount=type=cache,target=/root/.cache/uv \
     uv sync --no-install-workspace --all-extras --no-dev --package 2-inhaltsextraktion-und-suche
 
-COPY --from=source /src/ .
+COPY --from=src /src/ .
 
 RUN --mount=type=cache,target=/root/.cache/uv \
     uv sync --all-extras --no-dev --inexact --package 2-inhaltsextraktion-und-suche
