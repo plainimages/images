@@ -1,4 +1,3 @@
-
 ARG INCLUDE_DEPENDENCIES=prod
 ARG BASE_IMAGE_DEV=python:3.13.14-slim-trixie
 # Internal mirror of the ZendIS Python image.
