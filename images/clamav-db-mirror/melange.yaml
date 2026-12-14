@@ -1,0 +1,48 @@
+package:
+  name: git-sync
+  version: 4.8.1
+  epoch: 0
+  cpe: {}
+  checks: {}
+  target-architecture: []
+  description: A sidecar app which clones a git repo and keeps it in sync with the upstream.
+  copyright:
+    - license: Apache-2.0
+  dependencies:
+    runtime:
+      - git
+      - openssh-client
+      - ca-certificates-bundle
+
+environment:
+  environment:
+    CGO_ENABLED: "0"
+    GOMODCACHE: /var/cache/melange/gomodcache
+    GOCACHE: /var/cache/melange/gocache
+  contents:
+    repositories:
+      - https://packages.wolfi.dev/os
+    keyring:
+      - https://packages.wolfi.dev/os/wolfi-signing.rsa.pub
+    packages:
+      - busybox
+      - ca-certificates-bundle
+      - go=~1.27
+
+pipeline:
+  - uses: git-checkout
+    with:
+      repository: https://github.com/kubernetes/git-sync
+      expected-commit: b0d341b43534316b1fdeb3a3945efa126adb7eb9
+      tag: v${{package.version}}
+
+  - uses: go/build
+    with:
+      packages: .
+      output: git-sync
+      ldflags: -s -w -X k8s.io/git-sync/pkg/version.VERSION=v${{package.version}}
+
+  - uses: strip
+
+update:
+  enabled: false
