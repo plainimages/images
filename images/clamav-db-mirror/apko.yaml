@@ -8,6 +8,7 @@ contents:
   packages:
     - wolfi-baselayout
     - ca-certificates-bundle
+    - busybox
     - git
     - git-lfs
     - openssh-client
