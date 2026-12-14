@@ -1,9 +1,9 @@
 variable "UPSTREAM_TAG" {
   # renovate: datasource=github-tags depName=docling-project/docling-serve
-  default = "v1.41.0"
+  default = "v1.43.0"
 }
 variable "UPSTREAM_COMMIT" {
-  default = "c70f4d5fa6971fe64be7988c767c386b198ba000"
+  default = "3f20a08e030e5ba8884988fcb5e0f6ff29f80818"
 }
 
 target "default" {
