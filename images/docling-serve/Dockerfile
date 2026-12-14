@@ -1,6 +1,6 @@
-ARG BASE_IMAGE=registry.opencode.de/oc000183114358/plainimages/python:3.12-nightly
-ARG BUILDER_IMAGE=registry.opencode.de/oc000183114358/plainimages/python@sha256:055216d3f07a55bbbb1287c6bd396e23f133f66671c852df2a730ddc903a12b0
-ARG NODE_IMAGE=registry.opencode.de/oc000183114358/plainimages/node:24-npm-nightly
+ARG BASE_IMAGE=ghcr.io/plainimages/python:3.12
+ARG BUILDER_IMAGE=ghcr.io/plainimages/python:3.12
+ARG NODE_IMAGE=ghcr.io/plainimages/node-npm:24
 
 ARG UV_SYNC_EXTRA_ARGS=""
 ARG MIMALLOC_VERSION=v3.2.8
