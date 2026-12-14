@@ -1,5 +1,5 @@
 ARG BASE_IMAGE=cgr.dev/chainguard/wolfi-base
-ARG GO_IMAGE=registry.opencode.de/oc000183114358/plainimages/go:1.27
+ARG GO_IMAGE=ghcr.io/plainimages/go:1.27
 
 FROM alpine/git AS src
 ARG UPSTREAM_REPO
