@@ -26,8 +26,6 @@ target "default" {
     UPSTREAM_TAG       = UPSTREAM_TAG
     UPSTREAM_COMMIT    = UPSTREAM_COMMIT
     UV_SYNC_EXTRA_ARGS = item.uv_args
-    BASE_IMAGE         = "registry.gitlab.com/pm-group9694646/plainimages/python:3.12"
-    NODE_IMAGE         = "registry.gitlab.com/pm-group9694646/plainimages/node-npm:24"
   }
   tags = ["ghcr.io/plainimages/docling-serve:${UPSTREAM_TAG}${item.tag}"]
 }
