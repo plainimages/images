@@ -9,10 +9,7 @@ ARG UPSTREAM_COMMIT
 RUN git clone --depth 1 --branch "${UPSTREAM_TAG}" "${UPSTREAM_REPO}" /src \
  && test "$(git -C /src rev-parse HEAD)" = "${UPSTREAM_COMMIT}"
 
-# Apply overrides.txt to upstream's root pyproject.toml and swap in our uv.lock.
-# `uv lock --check` fails the build if uv.lock was not regenerated (./lock.sh)
-# after overrides.txt or the upstream commit changed.
-FROM ${BASE_IMAGE_DEV} AS patched
+FROM ${BASE_IMAGE_DEV} AS src-patched
 COPY --from=src /src /src
 COPY overrides.txt patch.py uv.lock /tmp/hardening/
 RUN uv run --no-project --with tomlkit /tmp/hardening/patch.py /src/pyproject.toml /tmp/hardening/overrides.txt \
@@ -33,7 +30,7 @@ FROM builder AS deps-prod
 
 WORKDIR /src
 
-COPY --from=patched /src/pyproject.toml /src/uv.lock ./
+COPY --from=src-patched /src/pyproject.toml /src/uv.lock ./
 
 RUN --mount=type=cache,target=/root/.cache/uv \
     uv sync --no-install-workspace --all-extras --no-dev --package anonymisierung
@@ -50,7 +47,7 @@ RUN --mount=type=cache,target=/root/.cache/uv \
 FROM deps-${INCLUDE_DEPENDENCIES} AS selected-deps
 
 WORKDIR /src
-COPY --from=patched /src/ .
+COPY --from=src-patched /src/ .
 
 RUN --mount=type=cache,target=/root/.cache/uv \
     uv sync --all-extras --inexact --package anonymisierung
@@ -78,6 +75,6 @@ COPY --from=ocr-tools /usr/share /usr/share
 COPY --from=ocr-tools /etc/fonts /etc/fonts
 
 COPY --from=selected-deps /app/.venv /app/.venv
-COPY --from=patched /src/ .
+COPY --from=src-patched /src/ .
 
 CMD ["python", "05-modulcluster/modul-anonymisierung/main.py"]
