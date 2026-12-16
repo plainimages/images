@@ -1,9 +1,9 @@
 variable "UPSTREAM_TAG" {
   # renovate: datasource=github-tags depName=authzed/spicedb
-  default = "v1.57.1"
+  default = "v1.58.0"
 }
 variable "UPSTREAM_COMMIT" {
-  default = "7074da7242e5aedfeb4586d93a403eca45388ada"
+  default = "4ad8ea492e51cfe54e1d13c57802eca23a4f6508"
 }
 
 target "default" {
