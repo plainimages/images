@@ -44,7 +44,7 @@ COPY --from=builder /app/dist /usr/share/nginx/html
 COPY nginx.conf /etc/nginx/conf.d/default.conf
 
 # Inject runtime config before starting nginx
-COPY docker-entrypoint.sh /docker-entrypoint.sh
+COPY --from=src /src/docker-entrypoint.sh /docker-entrypoint.sh
 RUN chmod +x /docker-entrypoint.sh
 
 # Expose port 80

@@ -32,7 +32,7 @@ FROM builder AS deps-prod
 
 WORKDIR /src
 
-COPY pyproject.toml uv.lock ./
+COPY --from=src /src/pyproject.toml spark-workflow/uv.lock  ./
 
 RUN --mount=type=cache,target=/root/.cache/uv \
     uv sync --no-install-workspace --all-extras --no-dev --package llm-client
@@ -50,7 +50,7 @@ FROM deps-${INCLUDE_DEPENDENCIES} AS selected-deps
 
 WORKDIR /src
 
-COPY . .
+COPY --from=src /src/ .
 
 RUN --mount=type=cache,target=/root/.cache/uv \
     uv sync --all-extras --inexact --package llm-client
@@ -70,6 +70,6 @@ ENV VIRTUAL_ENV=/app/.venv \
 COPY --from=selected-deps /app/.venv /app/.venv
 # Runtime libs staged in the builder (/usr/lib is on the loader path everywhere).
 COPY --from=builder /extra-libs/ /usr/lib/
-COPY . .
+COPY --from=src /src/ .
 
 CMD ["python", "-m", "llm_client.worker"]

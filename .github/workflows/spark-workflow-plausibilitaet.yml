@@ -1,4 +1,4 @@
-name: spark-workflow-modul-plasibilitaet-pruefung
+name: spark-workflow-modul-plausibilitaet-pruefung
 on:
   schedule:
     - cron: "0 10 * * *"
@@ -6,8 +6,8 @@ on:
     branches:
       - main
     paths:
-      - "images/spark-workflow/modul-plasibilitaet-pruefung/Dockerfile"
-      - "images/spark-workflow/modul-plasibilitaet-pruefung/docker-bake.hcl"
+      - "images/spark-workflow/modul-plausibilitaet-pruefung/Dockerfile"
+      - "images/spark-workflow/modul-plausibilitaet-pruefung/docker-bake.hcl"
       - "images/spark-workflow/overrides.txt"
       - "images/spark-workflow/patch.py"
       - "images/spark-workflow/uv.lock"
@@ -15,8 +15,8 @@ on:
 
   pull_request:
     paths:
-      - "images/spark-workflow/modul-plasibilitaet-pruefung/Dockerfile"
-      - "images/spark-workflow/modul-plasibilitaet-pruefung/docker-bake.hcl"
+      - "images/spark-workflow/modul-plausibilitaet-pruefung/Dockerfile"
+      - "images/spark-workflow/modul-plausibilitaet-pruefung/docker-bake.hcl"
       - "images/spark-workflow/overrides.txt"
       - "images/spark-workflow/patch.py"
       - "images/spark-workflow/uv.lock"
@@ -31,4 +31,4 @@ jobs:
     uses: ./.github/workflows/_build-spw.yml
     with:
       path: spark-workflow
-      image: spark-workflow/modul-plasibilitaet-pruefung
+      image: spark-workflow/modul-plausibilitaet-pruefung
