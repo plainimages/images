@@ -14,7 +14,7 @@ FROM node:24.22.1-alpine3.23@sha256:0468540aa58203ff9e40c2aab3907c52644ab818af61
 WORKDIR /app/01-frontend/handbuch
 
 # Install dependencies before copying source files to preserve the dependency layer.
-COPY 01-frontend/handbuch/package.json 01-frontend/handbuch/pnpm-lock.yaml ./
+COPY --from=src /src/01-frontend/handbuch/package.json /src/01-frontend/handbuch/pnpm-lock.yaml ./
 RUN corepack enable pnpm && pnpm install --frozen-lockfile
 
 # Keep the repository layout expected by the Waku and Fumapress configuration.
