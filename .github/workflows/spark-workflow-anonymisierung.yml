@@ -28,6 +28,7 @@ permissions:
 
 jobs:
   build:
-    uses: ./.github/workflows/_build.yml
+    uses: ./.github/workflows/_build-spw.yml
     with:
+      path: spark-workflow
       image: spark-workflow/modul-anonymisierung
