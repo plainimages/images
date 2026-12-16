@@ -1,11 +1,11 @@
 target "default" {
   context = "spark-workflow"
-  dockerfile = "anonymisierung/Dockerfile"
+  dockerfile = "modul-anonymisierung/Dockerfile"
   args = {
     UPSTREAM_REPO   = "https://gitlab.opencode.de/bmds/planungs-und-genehmigungsbeschleunigung/spark-workflow"
     UPSTREAM_TAG    = UPSTREAM_TAG
     UPSTREAM_COMMIT = UPSTREAM_COMMIT
   }
   platforms = ["linux/amd64"]
-  tags = ["ghcr.io/plainimages/spark-workflow/anonymisierung:${UPSTREAM_TAG}"]
+  tags = ["ghcr.io/plainimages/spark-workflow/modul-anonymisierung:${UPSTREAM_TAG}"]
 }
