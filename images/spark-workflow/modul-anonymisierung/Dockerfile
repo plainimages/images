@@ -1,6 +1,7 @@
 ARG INCLUDE_DEPENDENCIES=prod
 ARG BASE_IMAGE_DEV=ghcr.io/plainimages/python:3.13
 ARG BASE_IMAGE=ghcr.io/plainimages/python:3.13
+ARG PATCH_IMAGE=ghcr.io/plainimages/python:3.13
 
 FROM alpine/git AS src
 ARG UPSTREAM_REPO
@@ -9,7 +10,7 @@ ARG UPSTREAM_COMMIT
 RUN git clone --depth 1 --branch "${UPSTREAM_TAG}" "${UPSTREAM_REPO}" /src \
  && test "$(git -C /src rev-parse HEAD)" = "${UPSTREAM_COMMIT}"
 
-FROM ${BASE_IMAGE_DEV} AS src-patched
+FROM ${PATCH_IMAGE} AS src-patched
 COPY --from=src /src /src
 COPY overrides.txt patch.py uv.lock /tmp/hardening/
 RUN uv run --no-project --with tomlkit /tmp/hardening/patch.py /src/pyproject.toml /tmp/hardening/overrides.txt \

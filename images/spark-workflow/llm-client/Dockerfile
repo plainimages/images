@@ -11,7 +11,7 @@ ARG UPSTREAM_COMMIT
 RUN git clone --depth 1 --branch "${UPSTREAM_TAG}" "${UPSTREAM_REPO}" /src \
  && test "$(git -C /src rev-parse HEAD)" = "${UPSTREAM_COMMIT}"
 
-FROM ${BASE_IMAGE_DEV} AS src-patched
+FROM ${PATCH_IMAGE} AS src-patched
 COPY --from=src /src /src
 COPY overrides.txt patch.py uv.lock /tmp/hardening/
 RUN uv run --no-project --with tomlkit /tmp/hardening/patch.py /src/pyproject.toml /tmp/hardening/overrides.txt \
@@ -40,8 +40,7 @@ FROM builder AS deps-prod
 
 WORKDIR /src
 
-COPY --from=src-patched /src/pyproject.toml ./
-COPY uv.lock ./
+COPY --from=src-patched /src/pyproject.toml /src/uv.lock ./
 
 RUN --mount=type=cache,target=/root/.cache/uv \
     uv sync --no-install-workspace --all-extras --no-dev --package llm-client

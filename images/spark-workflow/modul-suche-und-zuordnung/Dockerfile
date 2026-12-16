@@ -39,7 +39,7 @@ FROM builder AS deps
 
 WORKDIR /src
 
-COPY --from=src-patched /src/pyproject.toml uv.lock  ./
+COPY --from=src-patched /src/pyproject.toml /src/uv.lock ./
 
 RUN --mount=type=cache,target=/root/.cache/uv \
     uv sync --no-install-workspace --all-extras --no-dev --package modul-suche-und-zuordnung
