@@ -28,4 +28,4 @@ jobs:
         with:
           push: ${{ github.event_name != 'pull_request' }}
           source: "{{defaultContext}}:images/${{ inputs.image }}"
-          files: ${{ inputs.image }}/docker-bake.hcl,${{ inputs.path }}/vars.hcl
+          files: "{{defaultContext}}:images/${{ inputs.image }}/docker-bake.hcl,{{defaultContext}}:images/${{ inputs.path }}/vars.hcl"

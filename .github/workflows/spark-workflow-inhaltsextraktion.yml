@@ -11,7 +11,7 @@ on:
       - "images/spark-workflow/overrides.txt"
       - "images/spark-workflow/patch.py"
       - "images/spark-workflow/uv.lock"
-      - ".github/workflows/_build.yml"
+      - ".github/workflows/_build-spw.yml"
   pull_request:
     paths:
       - "images/spark-workflow/modul-inhaltsextraktion/Dockerfile"
@@ -19,7 +19,7 @@ on:
       - "images/spark-workflow/overrides.txt"
       - "images/spark-workflow/patch.py"
       - "images/spark-workflow/uv.lock"
-      - ".github/workflows/_build.yml"
+      - ".github/workflows/_build-spw.yml"
 
 permissions:
   contents: read
