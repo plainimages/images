@@ -5,15 +5,15 @@
   "customManagers": [
     {
       "customType": "regex",
-      "managerFilePatterns": ["/(^|/)docker-bake\\.hcl$/"],
+      "managerFilePatterns": ["/(^|/)(docker-bake|vars)\\.hcl$/"],
       "matchStrings": [
-        "# renovate: datasource=(?<datasource>\\S+) depName=(?<depName>\\S+)\\s+default\\s*=\\s*\"(?<currentValue>[^\"]+)\"\\s*}\\s*variable \"UPSTREAM_COMMIT\"\\s*{\\s*default\\s*=\\s*\"(?<currentDigest>[a-f0-9]{40})\""
+        "# renovate: datasource=(?<datasource>\\S+) depName=(?<depName>\\S+)(?: registryUrl=(?<registryUrl>\\S+))?\\s+default\\s*=\\s*\"(?<currentValue>[^\"]+)\"\\s*}\\s*variable \"UPSTREAM_COMMIT\"\\s*{\\s*default\\s*=\\s*\"(?<currentDigest>[a-f0-9]{40})\""
       ]
     }
   ],
   "packageRules": [
     {
-      "matchFileNames": ["images/*/docker-bake.hcl"],
+      "matchFileNames": ["images/**/docker-bake.hcl", "images/**/vars.hcl"],
       "additionalBranchPrefix": "upstream-",
       "commitMessageTopic": "upstream {{depName}}",
       "labels": ["renovate", "upstream"]

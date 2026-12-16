@@ -1,5 +1,5 @@
 variable "UPSTREAM_TAG" {
-  # renovate: datasource=github-tags depName=bmds/planungs-und-genehmigungsbeschleunigung/spark-workflow
+  # renovate: datasource=gitlab-tags depName=bmds/planungs-und-genehmigungsbeschleunigung/spark-workflow registryUrl=https://gitlab.opencode.de
   default = "v0.3.1"
 }
 variable "UPSTREAM_COMMIT" {
