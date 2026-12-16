@@ -1,0 +1,75 @@
+ARG INCLUDE_DEPENDENCIES=prod
+ARG BASE_IMAGE_DEV=python:3.13.14-slim-trixie
+# Internal mirror of the ZendIS Python image.
+ARG BASE_IMAGE=registry.opencode.de/oci-community/images/zendis/python3:3.13-minimal@sha256:93407f75b2de819d8b79e3f06a03a2f533570c1e7878595239d5cfe857b6fc92
+
+FROM alpine/git AS src
+ARG UPSTREAM_REPO
+ARG UPSTREAM_TAG
+ARG UPSTREAM_COMMIT
+RUN git clone --depth 1 --branch "${UPSTREAM_TAG}" "${UPSTREAM_REPO}" /src \
+ && test "$(git -C /src rev-parse HEAD)" = "${UPSTREAM_COMMIT}"
+
+FROM ${BASE_IMAGE_DEV} AS builder
+
+ENV DEBIAN_FRONTEND=noninteractive
+RUN --mount=type=cache,target=/var/cache/apt,sharing=locked \
+    apt-get update && apt-get install -y git curl gcc libpq-dev tzdata libgomp1
+
+# Shared Python image build steps, see docker/python-build/README.md: stage the
+# runtime libs the minimal final image omits and install the pinned uv.
+COPY --from=src /src/docker/python-build/ /opt/python-build/
+RUN sh /opt/python-build/stage-runtime-libs.sh
+RUN sh /opt/python-build/install-uv.sh
+
+ENV UV_PROJECT_ENVIRONMENT=/app/.venv \
+    UV_PYTHON=3.13 \
+    UV_COMPILE_BYTECODE=1 \
+    UV_LINK_MODE=copy \
+    UV_FROZEN=1
+
+FROM builder AS deps-prod
+
+WORKDIR /src
+
+COPY pyproject.toml uv.lock ./
+
+RUN --mount=type=cache,target=/root/.cache/uv \
+    uv sync --no-install-workspace --all-extras --no-dev --package llm-client
+
+FROM deps-prod AS deps-dev
+
+RUN --mount=type=cache,target=/root/.cache/uv \
+    uv sync --no-install-workspace --only-group dev --inexact
+
+RUN --mount=type=cache,target=/root/.cache/uv \
+    uv sync --no-install-workspace --all-extras --inexact --package llm-client -v
+
+# -------------------------------------------------------------
+FROM deps-${INCLUDE_DEPENDENCIES} AS selected-deps
+
+WORKDIR /src
+
+COPY . .
+
+RUN --mount=type=cache,target=/root/.cache/uv \
+    uv sync --all-extras --inexact --package llm-client
+
+# Repoint the venv interpreter for the minimal final image and smoke-test the
+# native dependencies.
+RUN sh /opt/python-build/repoint-venv-python.sh openai temporalio
+
+FROM ${BASE_IMAGE} AS final
+
+WORKDIR /src
+
+ENV VIRTUAL_ENV=/app/.venv \
+    PATH="/app/.venv/bin:$PATH" \
+    SKIP_DOTENV=true
+
+COPY --from=selected-deps /app/.venv /app/.venv
+# Runtime libs staged in the builder (/usr/lib is on the loader path everywhere).
+COPY --from=builder /extra-libs/ /usr/lib/
+COPY . .
+
+CMD ["python", "-m", "llm_client.worker"]

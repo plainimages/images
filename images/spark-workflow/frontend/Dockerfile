@@ -1,19 +1,26 @@
 ARG BASE_IMAGE_DEV=node:24.22.1-alpine3.23@sha256:0468540aa58203ff9e40c2aab3907c52644ab818af6176b1c70a026137dc92a2
 ARG BASE_IMAGE=nginx:1.30.6-alpine3.24-slim
 
+FROM alpine/git AS src
+ARG UPSTREAM_REPO
+ARG UPSTREAM_TAG
+ARG UPSTREAM_COMMIT
+RUN git clone --depth 1 --branch "${UPSTREAM_TAG}" "${UPSTREAM_REPO}" /src \
+ && test "$(git -C /src rev-parse HEAD)" = "${UPSTREAM_COMMIT}"
+
 # Stage 1: Build the application
 FROM ${BASE_IMAGE_DEV} AS builder
 
 WORKDIR /app
 
 # Copy package.json and pnpm-lock.yaml
-COPY --from=source /src/package.json /src/pnpm-lock.yaml /src/pnpm-workspace.yaml /src/.npmrc ./
+COPY --from=src /src/package.json /src/pnpm-lock.yaml /src/pnpm-workspace.yaml /src/.npmrc ./
 
 # Install dependencies (including devDependencies) for build-time tooling
 RUN corepack enable pnpm && pnpm install --frozen-lockfile
 
 # Copy the rest of the application code
-COPY --from=source /src/ /app/
+COPY --from=src /src/ /app/
 
 # Build the application bundle
 RUN pnpm run build

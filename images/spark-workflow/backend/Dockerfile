@@ -12,7 +12,7 @@ FROM ${BASE_IMAGE_DEV} AS bun-runtime
 FROM ${BASE_IMAGE}
 WORKDIR /app
 COPY --from=bun-runtime /usr/local/bin/bun /usr/local/bin/bun
-COPY --from=source /src/ /app/
+COPY --from=src /src /app/
 ENTRYPOINT ["/usr/local/bin/bun"]
 USER 65532
 EXPOSE 8000

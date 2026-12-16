@@ -7,7 +7,7 @@
 set -euo pipefail
 cd "$(dirname "$0")"
 
-vars=$(docker buildx bake --print 2>/dev/null | jq -r '.target | to_entries[0].value.args')
+vars=$(docker buildx bake -f vars.hcl -f backend/docker-bake.hcl 2>/dev/null | jq -r '.target | to_entries[0].value.args')
 repo=$(jq -r .UPSTREAM_REPO <<<"$vars")
 tag=$(jq -r .UPSTREAM_TAG <<<"$vars")
 commit=$(jq -r .UPSTREAM_COMMIT <<<"$vars")
