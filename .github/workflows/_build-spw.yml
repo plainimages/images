@@ -27,5 +27,7 @@ jobs:
         uses: docker/bake-action@v7
         with:
           push: ${{ github.event_name != 'pull_request' }}
-          source: "{{defaultContext}}:images/${{ inputs.image }}"
-          files: "{{defaultContext}}:images/${{ inputs.image }}/docker-bake.hcl,{{defaultContext}}:images/${{ inputs.path }}/vars.hcl"
+          source: "{{defaultContext}}:images"
+          files: |
+            ${{ inputs.image }}/docker-bake.hcl
+            ${{ inputs.path }}/vars.hcl

@@ -1,5 +1,5 @@
 target "default" {
-  context = "images/spark-workflow"
+  context = "spark-workflow"
   dockerfile = "backend/Dockerfile"
   args = {
     UPSTREAM_REPO   = "https://gitlab.opencode.de/bmds/planungs-und-genehmigungsbeschleunigung/spark-workflow"
