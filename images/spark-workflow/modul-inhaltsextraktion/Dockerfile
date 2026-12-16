@@ -13,7 +13,7 @@ RUN git clone --depth 1 --branch "${UPSTREAM_TAG}" "${UPSTREAM_REPO}" /src \
 # `uv lock --check` fails the build if uv.lock was not regenerated (./lock.sh)
 # after overrides.txt or the upstream commit changed.
 FROM ${BASE_IMAGE_DEV} AS patched
-COPY --from=src /src /src
+COPY --from=src-patched /src /src
 COPY overrides.txt patch.py uv.lock /tmp/hardening/
 RUN uv run --no-project --with tomlkit /tmp/hardening/patch.py /src/pyproject.toml /tmp/hardening/overrides.txt \
  && cp /tmp/hardening/uv.lock /src/uv.lock \

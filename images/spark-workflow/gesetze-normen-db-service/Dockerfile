@@ -1,6 +1,7 @@
 ARG BASE_IMAGE_DEV=python:3.13.14-slim-trixie
 # Internal mirror of the ZendIS Python image.
 ARG BASE_IMAGE=registry.opencode.de/oci-community/images/zendis/python3:3.13-minimal@sha256:93407f75b2de819d8b79e3f06a03a2f533570c1e7878595239d5cfe857b6fc92
+ARG PATCH_IMAGE=ghcr.io/plainimages/python:3.13
 
 FROM alpine/git AS src
 ARG UPSTREAM_REPO
@@ -8,6 +9,13 @@ ARG UPSTREAM_TAG
 ARG UPSTREAM_COMMIT
 RUN git clone --depth 1 --branch "${UPSTREAM_TAG}" "${UPSTREAM_REPO}" /src \
  && test "$(git -C /src rev-parse HEAD)" = "${UPSTREAM_COMMIT}"
+
+FROM ${PATCH_IMAGE} AS src-patched
+COPY --from=src /src /src
+COPY overrides.txt patch.py uv.lock /tmp/hardening/
+RUN uv run --no-project --with tomlkit /tmp/hardening/patch.py /src/pyproject.toml /tmp/hardening/overrides.txt \
+&& cp /tmp/hardening/uv.lock /src/uv.lock \
+&& cd /src && uv lock
 
 FROM ${BASE_IMAGE_DEV} AS builder
 
@@ -18,7 +26,7 @@ RUN --mount=type=cache,target=/var/cache/apt,sharing=locked \
 
 # Shared Python image build steps, see docker/python-build/README.md: stage the
 # runtime libs the minimal final image omits and install the pinned uv.
-COPY --from=src /src/docker/python-build/ /opt/python-build/
+COPY --from=src-patched /src/docker/python-build/ /opt/python-build/
 # This image has always staged only the C++ runtime, not libgomp.
 RUN sh /opt/python-build/stage-runtime-libs.sh libstdc++.so.6 libgcc_s.so.1
 RUN sh /opt/python-build/install-uv.sh
@@ -35,13 +43,13 @@ FROM builder AS deps
 
 WORKDIR /src
 
-COPY --from=src /src/pyproject.toml /src/uv.lock  ./
+COPY --from=src-patched /src/pyproject.toml /src/uv.lock  ./
 
 RUN --mount=type=cache,target=/root/.cache/uv \
     uv sync --no-install-workspace --no-dev --package gesetze-normend-db
 
 # Copy all the rest of the code
-COPY --from=src /src/ .
+COPY --from=src-patched /src/ .
 
 RUN --mount=type=cache,target=/root/.cache/uv \
     uv sync --package gesetze-normend-db --no-dev

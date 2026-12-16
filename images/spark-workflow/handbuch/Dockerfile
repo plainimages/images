@@ -1,6 +1,3 @@
-# Build from the repository root so the canonical handbook content is available:
-# docker build -f 01-frontend/handbuch/Dockerfile -t spark-handbuch .
-
 FROM alpine/git AS src
 ARG UPSTREAM_REPO
 ARG UPSTREAM_TAG
