@@ -1,4 +1,4 @@
-name: spark-workflow-backend
+name: spark-workflow-modul-suche-und-zuordnung
 on:
   schedule:
     - cron: "0 10 * * *"
@@ -6,8 +6,8 @@ on:
     branches:
       - main
     paths:
-      - "images/spark-workflow/backend/Dockerfile"
-      - "images/spark-workflow/backend/docker-bake.hcl"
+      - "images/spark-workflow/modul-suche-und-zuordnung/Dockerfile"
+      - "images/spark-workflow/modul-suche-und-zuordnung/docker-bake.hcl"
       - "images/spark-workflow/overrides.txt"
       - "images/spark-workflow/patch.py"
       - "images/spark-workflow/uv.lock"
@@ -15,8 +15,8 @@ on:
 
   pull_request:
     paths:
-      - "images/spark-workflow/backend/Dockerfile"
-      - "images/spark-workflow/backend/docker-bake.hcl"
+      - "images/spark-workflow/modul-suche-und-zuordnung/Dockerfile"
+      - "images/spark-workflow/modul-suche-und-zuordnung/docker-bake.hcl"
       - "images/spark-workflow/overrides.txt"
       - "images/spark-workflow/patch.py"
       - "images/spark-workflow/uv.lock"
@@ -31,4 +31,4 @@ jobs:
     uses: ./.github/workflows/_build-spw.yml
     with:
       path: spark-workflow
-      image: spark-workflow/backend
+      image: spark-workflow/modul-suche-und-zuordnung
