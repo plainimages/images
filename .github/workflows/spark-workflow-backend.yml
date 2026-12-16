@@ -6,7 +6,7 @@ on:
     branches:
       - main
     paths:
-      - "images/spark-workflow/modul-backend/Dockerfile"
+      - "images/spark-workflow/backend/Dockerfile"
       - "images/spark-workflow/docker-bake.hcl"
       - "images/spark-workflow/overrides.txt"
       - "images/spark-workflow/patch.py"
@@ -15,7 +15,7 @@ on:
 
   pull_request:
     paths:
-      - "images/spark-workflow/modul-backend/Dockerfile"
+      - "images/spark-workflow/backend/Dockerfile"
       - "images/spark-workflow/docker-bake.hcl"
       - "images/spark-workflow/overrides.txt"
       - "images/spark-workflow/patch.py"
@@ -30,4 +30,4 @@ jobs:
   build:
     uses: ./.github/workflows/_build.yml
     with:
-      image: spark-workflow
+      image: spark-workflow/backend
