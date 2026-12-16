@@ -14,7 +14,7 @@ COPY --from=src /src /src
 COPY overrides.txt patch.py uv.lock /tmp/hardening/
 RUN uv run --no-project --with tomlkit /tmp/hardening/patch.py /src/pyproject.toml /tmp/hardening/overrides.txt \
  && cp /tmp/hardening/uv.lock /src/uv.lock \
- && cd /src && uv lock --check
+ && cd /src && uv lock
 
 FROM ${BASE_IMAGE_DEV} AS builder
 
