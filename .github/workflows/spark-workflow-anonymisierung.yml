@@ -7,7 +7,7 @@ on:
       - main
     paths:
       - "images/spark-workflow/modul-anonymisierung/Dockerfile"
-      - "images/spark-workflow/docker-bake.hcl"
+      - "images/spark-workflow/modul-anonymisierung/docker-bake.hcl"
       - "images/spark-workflow/overrides.txt"
       - "images/spark-workflow/patch.py"
       - "images/spark-workflow/uv.lock"
@@ -16,7 +16,7 @@ on:
   pull_request:
     paths:
       - "images/spark-workflow/modul-anonymisierung/Dockerfile"
-      - "images/spark-workflow/docker-bake.hcl"
+      - "images/spark-workflow/modul-anonymisierung/docker-bake.hcl"
       - "images/spark-workflow/overrides.txt"
       - "images/spark-workflow/patch.py"
       - "images/spark-workflow/uv.lock"
