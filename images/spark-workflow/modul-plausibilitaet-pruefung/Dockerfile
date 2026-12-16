@@ -34,7 +34,8 @@ FROM builder AS deps
 
 WORKDIR /src
 
-COPY --from=src /src/pyproject.toml spark-workflow/uv.lock  ./
+COPY --from=src /src/pyproject.toml ./
+COPY uv.lock ./
 
 RUN --mount=type=cache,target=/root/.cache/uv \
     uv sync --no-install-workspace --all-extras --no-dev --package plausibilitaet-pruefung
