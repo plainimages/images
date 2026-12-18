@@ -52,12 +52,12 @@ ENV NEXT_TELEMETRY_DISABLED=1 \
     npm_config_audit=false
 
 # Dependency manifests first (layer cache for npm ci), then the rest of the UI.
-COPY --from=source /src/ui/litellm-dashboard/package.json /src/ui/litellm-dashboard/package-lock.json ./
-COPY --from=source /src/ui/litellm-dashboard/vendor/ ./vendor/
+COPY --from=source /src/litellm/ui/litellm-dashboard/package.json /src/litellm/ui/litellm-dashboard/package-lock.json ./
+COPY --from=source /src/litellm/ui/litellm-dashboard/vendor/ ./vendor/
 
 RUN --mount=type=cache,target=/root/.npm npm ci --prefer-offline
 
-COPY --from=source /src/ui/litellm-dashboard/ ./
+COPY --from=source /src/litellm/ui/litellm-dashboard/ ./
 RUN npm run build
 
 # Builder stage
@@ -88,9 +88,9 @@ ENV UV_PROJECT_ENVIRONMENT=/app/.venv \
     PATH="/app/.venv/bin:${PATH}"
 
 # Copy dependency metadata first for layer caching
-COPY --from=source /src/pyproject.toml /src/uv.lock ./
-COPY --from=source /src/enterprise/pyproject.toml enterprise/
-COPY --from=source /src/litellm-proxy-extras/pyproject.toml litellm-proxy-extras/
+COPY --from=source /src/litellm/pyproject.toml /src/litellm/uv.lock ./
+COPY --from=source /src/litellm/enterprise/pyproject.toml enterprise/
+COPY --from=source /src/litellm/proxy-extras/pyproject.toml litellm-proxy-extras/
 
 # Install third-party dependencies (cached unless pyproject.toml/uv.lock change)
 # CVE-2026-49272
@@ -106,7 +106,7 @@ RUN uv sync --frozen --no-install-project --no-install-workspace --no-default-gr
     --python python3.13
 
 # Copy full source tree
-COPY --from=source /src/ ./
+COPY --from=source /src ./
 
 # Replace the committed UI bundle with the one built from this exact source.
 # Clearing first drops the committed bundle's content-hashed chunks that COPY
