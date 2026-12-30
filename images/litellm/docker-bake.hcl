@@ -1,9 +1,9 @@
 variable "UPSTREAM_TAG" {
   # renovate: datasource=github-tags depName=BerriAI/litellm
-  default = "v1.114.1"
+  default = "v1.116.0"
 }
 variable "UPSTREAM_COMMIT" {
-  default = "8e455fa16cafadbbad8c3301465bdc7c53c0bd17"
+  default = "ebddb944097ff8699a4b6c9478b7f08287c2cbcb"
 }
 
 target "default" {
