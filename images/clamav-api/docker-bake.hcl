@@ -1,9 +1,9 @@
 variable "UPSTREAM_TAG" {
   # renovate: datasource=github-tags depName=DevHatRo/ClamAV-API
-  default = "v2.0.1"
+  default = "v2.0.3"
 }
 variable "UPSTREAM_COMMIT" {
-  default = "9b58a636e6251ce2e35929ddb85ce536229e4942"
+  default = "411f21fb9a16f22c780540665f9af0140c13e17e"
 }
 
 target "default" {
